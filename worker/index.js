@@ -7,18 +7,23 @@ export default {
     const url = new URL(request.url);
     if (url.pathname !== '/api/stats') return new Response('Not found', { status: 404 });
 
-    const cache = caches.default;
-    const cached = await cache.match(request);
-    if (cached) return cached;
-
+    // Always fetch fresh public profile data. The browser polls this endpoint every minute.
     const [chess, duo] = await Promise.allSettled([getChess(), getDuo()]);
-    const ok = chess.status === 'fulfilled' || duo.status === 'fulfilled';
-    const res = new Response(
-       JSON.stringify({ chess: chess.value ?? null, duolingo: duo.value ?? null }),
-       { headers: { 'content-type': 'application/json', 'cache-control': ok ? 'public, max-age=300' : 'no-store' } }
-    );
-    if (ok) ctx.waitUntil(cache.put(request, res.clone()));
-    return res;
+    const result = {
+      chess: chess.status === 'fulfilled' ? chess.value : null,
+      duolingo: duo.status === 'fulfilled' ? duo.value : null,
+      updatedAt: new Date().toISOString(),
+      errors: {
+        chess: chess.status === 'rejected' ? String(chess.reason?.message || 'Chess API unavailable') : null,
+        duolingo: duo.status === 'rejected' ? String(duo.reason?.message || 'Duolingo API unavailable') : null,
+      },
+    };
+    return new Response(JSON.stringify(result), {
+      headers: {
+        'content-type': 'application/json; charset=utf-8',
+        'cache-control': 'no-store, no-cache, must-revalidate, max-age=0',
+      },
+    });
   },
 };
 
