@@ -12,11 +12,12 @@ export default {
     if (cached) return cached;
 
     const [chess, duo] = await Promise.allSettled([getChess(), getDuo()]);
+    const ok = chess.status === 'fulfilled' || duo.status === 'fulfilled';
     const res = new Response(
-      JSON.stringify({ chess: chess.value ?? null, duolingo: duo.value ?? null }),
-      { headers: { 'content-type': 'application/json', 'cache-control': 'public, max-age=3600' } }
+       JSON.stringify({ chess: chess.value ?? null, duolingo: duo.value ?? null }),
+       { headers: { 'content-type': 'application/json', 'cache-control': ok ? 'public, max-age=3600' : 'no-store' } }
     );
-    ctx.waitUntil(cache.put(request, res.clone()));
+    if (ok) ctx.waitUntil(cache.put(request, res.clone()));
     return res;
   },
 };
