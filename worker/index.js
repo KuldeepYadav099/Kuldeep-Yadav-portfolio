@@ -15,7 +15,7 @@ export default {
     const ok = chess.status === 'fulfilled' || duo.status === 'fulfilled';
     const res = new Response(
        JSON.stringify({ chess: chess.value ?? null, duolingo: duo.value ?? null }),
-       { headers: { 'content-type': 'application/json', 'cache-control': ok ? 'public, max-age=3600' : 'no-store' } }
+       { headers: { 'content-type': 'application/json', 'cache-control': ok ? 'public, max-age=300' : 'no-store' } }
     );
     if (ok) ctx.waitUntil(cache.put(request, res.clone()));
     return res;
