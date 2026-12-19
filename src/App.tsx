@@ -277,6 +277,19 @@ function Home() {
   const [copied, setCopied] = useState(false);
   const closeMenu = () => setMenuOpen(false);
 
+  const [live, setLive] = useState<any>(null);
+  useEffect(() => {
+    fetch('/api/stats').then((r) => (r.ok ? r.json() : null)).then(setLive).catch(() => {});
+  }, []);
+  const liveValue = (hobby: string, label: string): number | undefined =>
+    ({
+      'Duolingo|Day streak': live?.duolingo?.streak,
+      'Duolingo|Total XP': live?.duolingo?.xp,
+      'Chess|Daily': live?.chess?.daily,
+      'Chess|Blitz': live?.chess?.blitz,
+      'Chess|Rapid': live?.chess?.rapid,
+    } as Record<string, number | undefined>)[`${hobby}|${label}`];
+
   const handleCopyEmail = () => {
     if (!email) return;
     navigator.clipboard?.writeText(email);
