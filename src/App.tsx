@@ -278,8 +278,40 @@ function Home() {
   const closeMenu = () => setMenuOpen(false);
 
   const [live, setLive] = useState<any>(null);
-  useEffect(() => {
-    fetch('/api/stats').then((r) => (r.ok ? r.json() : null)).then(setLive).catch(() => {});
+    useEffect(() => {
+    let active = true;
+    let inFlight = false;
+
+    const refreshStats = async () => {
+      if (inFlight) return;
+      inFlight = true;
+      try {
+        const response = await fetch('/api/stats', { cache: 'no-store' });
+        if (!response.ok) throw new Error(`Stats request failed: ${response.status}`);
+        const data = await response.json();
+        if (active) setLive(data);
+      } catch (error) {
+        // Keep the most recently received values visible if an API is temporarily unavailable.
+        console.warn('Could not refresh live profile stats:', error);
+      } finally {
+        inFlight = false;
+      }
+    };
+
+    refreshStats();
+    const interval = window.setInterval(refreshStats, 60_000);
+    const refreshWhenVisible = () => {
+      if (document.visibilityState === 'visible') refreshStats();
+    };
+    window.addEventListener('focus', refreshStats);
+    document.addEventListener('visibilitychange', refreshWhenVisible);
+
+    return () => {
+      active = false;
+      window.clearInterval(interval);
+      window.removeEventListener('focus', refreshStats);
+      document.removeEventListener('visibilitychange', refreshWhenVisible);
+    };
   }, []);
   const liveValue = (hobby: string, label: string): number | undefined =>
     ({
