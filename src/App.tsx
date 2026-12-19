@@ -559,7 +559,7 @@ function Home() {
                       <div className={`tile${t.featured ? ' featured' : ''}`} key={t.label}>
                         <Icon className={`tile-icon ${t.anim}`} size={24} />
                         <div className="tile-body">
-                          <strong>{t.value !== undefined ? <CountUp value={t.value} /> : t.text}</strong>
+                          <strong>{t.value !== undefined ? <CountUp value={liveValue(h.name, t.label) ?? t.value} /> : t.text}</strong>
                           {t.delta && <em className="delta"><ArrowUp size={11} />{t.delta}</em>}
                           <small>{t.label}</small>
                         </div>
