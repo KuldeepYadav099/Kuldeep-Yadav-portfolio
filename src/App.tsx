@@ -33,7 +33,7 @@ const projects = [
     name: '3-DOF Pick-and-Place Robotic Arm',
     description: 'Design and simulation of a robotic manipulator with forward and inverse kinematics, built during the Def-Space Autumn Internship.',
     tech: 'ROS · URDF · FK / IK',
-    href: '',
+    href: 'https://github.com/KuldeepYadav099/robotic-manipulator-simulation',
     demo: '',
     proof: '/certs/bserc-evaluation.webp',
     proofLabel: 'Evaluation report (47/50)',
@@ -480,12 +480,12 @@ function Home() {
                 </div>
                 <div>
                   <div className="project-tech">{project.tech}</div>
-                  <div className="project-actions">
+                <div className="project-actions">
                     {project.demo && <a href={project.demo} target="_blank" rel="noreferrer" className="project-link">Live demo <ExternalLink size={14} /></a>}
-                    {project.href && <a href={project.href} target="_blank" rel="noreferrer" className="project-link">Source code <Github size={14} /></a>}
                     {project.proof && <a href={project.proof} target="_blank" rel="noreferrer" className="project-link"><FileText size={14} /> {project.proofLabel || 'View proof'}</a>}
+                    {project.href && <a href={project.href} target="_blank" rel="noreferrer" className="project-link">Source code <Github size={14} /></a>}
                     {!project.href && !project.demo && !project.proof && <span className="project-note">Project details available on request</span>}
-                  </div>
+                </div>
                 </div>
               </article>
             ))}
